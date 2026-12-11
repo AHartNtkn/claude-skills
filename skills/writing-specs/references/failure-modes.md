@@ -34,7 +34,7 @@ Unless an entry names another source, its examples come from a Lean blueprint fo
 ## Unsatisfiable contract
 
 - **Symptom:** A property bundle whose clauses no single function can satisfy.
-- **Instance:** A policy bundle required both a determinism clause and a parity clause that a pair of equivalent diagrams forced apart; it had no valid implementation three revisions in a row. A cost bundle had no valid implementation on ill-formed stores.
+- **Instance:** A policy bundle required both determinism and a parity condition that could not both hold on a pair of equivalent diagrams; it had no valid implementation three revisions in a row. A cost bundle had no valid implementation on ill-formed stores.
 - **Why it hides:** The compiler accepts a contradictory proposition, and every theorem that assumes it holds vacuously.
 - **Fix:** Build a witness. When the behavior is determined, replace the contract with the property that pins it down, and prove that a construction meets that property (principle 3: characterize determined results and use constructions only as witnesses).
 
@@ -42,12 +42,12 @@ Unless an entry names another source, its examples come from a Lean blueprint fo
 
 - **Symptom:** A contract that a useless function can satisfy.
 - **Instance:** The requirement "if a match exists, the matcher returns one" is satisfied by returning one arbitrary match. Another version was satisfied by a matcher that always returned the empty list.
-- **Fix:** State completeness against the full set of expected results ("every match is returned, up to the stated equivalence"), and state irredundancy separately.
+- **Fix:** State completeness against the full set of expected results ("every match is returned, up to the stated equivalence"), and state separately that the result contains no duplicates.
 
 ## Representation in the spec
 
 - **Symptom:** Indices, renumbering, compaction, list order, sentinel values, canonical forms, or any clause that makes sense only for one data layout.
-- **Instance:** A normal form sorted atoms and renumbered wires. Another clause constrained how tightly the wire bound was packed. Subtree deletion renumbered surviving wires by rank, so a deleted wire's rank silently became a surviving wire's rank and reattached a port.
+- **Instance:** A normal form sorted atoms and renumbered wires. Another clause constrained how tightly wire IDs were packed. Subtree deletion renumbered surviving wires by rank, so a deleted wire's rank silently became a surviving wire's rank and reattached a port.
 - **Fix:** State every rule over a mathematical model with element identity, and relate implementations to it by a translation (principle 2: specify over a mathematical model).
 
 ## Identity counts bookkeeping
@@ -132,7 +132,7 @@ Unless an entry names another source, its examples come from a Lean blueprint fo
 
 - **Symptom:** A clause quantifies over only part of the object that it is supposed to constrain.
 - **Instance:** Exactness of a matched cut checked identifications only between lines that the pattern named, so a store cut asserting `a = z` with a wire that the pattern never named still matched, making firing on that cut unsound.
-- **Fix:** Make every clause quantify over everything in the constrained object (principle 8: quantify over the whole domain).
+- **Fix:** Make every clause quantify over everything in the constrained object (principle 8: quantify over the whole object, state the true direction, and check every part).
 
 ## Missing or hidden hypothesis
 
@@ -143,7 +143,7 @@ Unless an entry names another source, its examples come from a Lean blueprint fo
 ## Coverage gap
 
 - **Symptom:** A covering or completeness contract excludes cases that it must handle, or an independence test misses one kind of interference.
-- **Instance:** A critical-pair set was required to cover every peak, but could list only dependent peaks. Later, a firing that added an identification enlarged what another firing read, yet did not count as interfering.
+- **Instance:** A critical-pair set was required to cover every pair of overlapping rewrites (every peak), but could list only dependent ones. Later, a firing that added an identification enlarged what another firing read, yet did not count as interfering.
 - **Fix:** Enumerate every way in which one operation can change what another operation reads, including through the equivalences that the specification reads up to.
 
 ## Proxy clause
