@@ -1,6 +1,8 @@
-# Spec failure modes
+# Spec Failure Modes
 
-Failure modes that reached a real specification and survived the compiler, a custom linter, and several review rounds. Each entry gives the symptom to look for, a concrete instance, and the fix. The instances come from a Lean blueprint for a rewriting language over existential graphs, except where an entry names another source; the modes are general. The instances show what each mode looks like; they are fixed, so use them to recognise the mode and hunt for new instances in the spec at hand. Check a spec against every entry, not only the ones that look relevant.
+Check every specification against all 24 failure modes below, not only the ones that look relevant. Each failure mode here reached a real specification despite a compiler, a custom linter, and several review rounds. Every entry lists the symptom to watch for, one or more concrete examples, and the fix.
+
+Unless an entry names another source, its examples come from a Lean blueprint for a rewriting language over existential graphs, but the failure modes apply to any formal specification. Those historical examples have already been fixed; use them to recognize each pattern and look for new instances in the specification that you are reviewing.
 
 ## Contents
 
@@ -31,151 +33,155 @@ Failure modes that reached a real specification and survived the compiler, a cus
 
 ## Unsatisfiable contract
 
-- **Symptom:** a property bundle whose clauses no single function meets.
-- **Instance:** a policy bundle required both a determinism clause and a parity clause that a pair of equivalent diagrams forced apart; it was uninhabited three times in a row. A cost bundle had no inhabitant on ill-formed stores.
-- **Why it hides:** the compiler accepts a contradictory proposition, and every theorem assuming it is vacuously true.
-- **Fix:** build a witness. When the behaviour is determined, replace the contract with the property that determines it, and prove a construction meets it (principle 3).
+- **Symptom:** A property bundle whose clauses no single function can satisfy.
+- **Instance:** A policy bundle required both determinism and a parity condition that could not both hold on a pair of equivalent diagrams; it had no valid implementation three revisions in a row. A cost bundle had no valid implementation on ill-formed stores.
+- **Why it hides:** The compiler accepts a contradictory proposition, and every theorem that assumes it holds vacuously.
+- **Fix:** Build a witness. When the behavior is determined, replace the contract with the property that pins it down, and prove that a construction meets that property (principle 3: characterize determined results and use constructions only as witnesses).
 
 ## Degenerate witness
 
-- **Symptom:** a contract met by a function that does nothing useful.
-- **Instance:** "if a match exists, the matcher returns one" is met by returning one arbitrary match; a matcher returning the empty list met another version.
-- **Fix:** state completeness against the thing itself ("every match is returned, up to the stated equivalence"), and irredundancy separately.
+- **Symptom:** A contract that a useless function can satisfy.
+- **Instance:** The requirement "if a match exists, the matcher returns one" is satisfied by returning one arbitrary match. Another version was satisfied by a matcher that always returned the empty list.
+- **Fix:** State completeness against the full set of expected results ("every match is returned, up to the stated equivalence"), and state separately that the result contains no duplicates.
 
 ## Representation in the spec
 
-- **Symptom:** indices, renumbering, compaction, list order, sentinel values, canonical forms, or a clause that only makes sense for one data layout.
-- **Instance:** a normal form sorted atoms and renumbered wires; a clause fixed how tightly the wire bound was packed; subtree deletion renumbered survivors by rank, and a deleted wire's rank silently became a surviving wire's, reattaching a port.
-- **Fix:** state over a model with element identity; relate implementations by a translation.
+- **Symptom:** Indices, renumbering, compaction, list order, sentinel values, canonical forms, or any clause that makes sense only for one data layout.
+- **Instance:** A normal form sorted atoms and renumbered wires. Another clause constrained how tightly wire IDs were packed. Subtree deletion renumbered surviving wires by rank, so a deleted wire's rank silently became a surviving wire's rank and reattached a port.
+- **Fix:** State every rule over a mathematical model with element identity, and relate implementations to it by a translation (principle 2: specify over a mathematical model).
 
 ## Identity counts bookkeeping
 
-- **Symptom:** two states that differ only in how many elements realise one observable thing are distinct states.
-- **Instance:** identity was a bijection of wires, so wires identified with each other were counted: a chain of equalities through extra wires differed from the single equality it entails, and a rule re-deriving a fact through a fresh identified wire reached a new state at every firing and never saturated.
-- **Second instance:** isomorphism still counted wires nothing mentions, since a map had to send every line somewhere. The repair defined identity as isomorphism plus adding or dropping such wires, a second relation beside isomorphism. A firing then no longer carried over to every store of the same state, and the transport theorem was weakened to fit.
-- **Fix:** make identity an isomorphism up to the model's own equivalences (principle 5): where isomorphism counts bookkeeping, change what a map must preserve or send, never add a relation beside it. Test identity both ways on small instances (principle 2).
+- **Symptom:** Two states that differ only in how many internal elements represent one observable thing count as distinct states.
+- **Instance:** State identity was defined as a bijection of wires, so wires identified with each other were still counted separately. A chain of equalities through extra wires differed from the single equality that it entailed, and a rule that re-derived a fact through a fresh identified wire reached a new state at every firing and never stopped.
+- **Second instance:** Isomorphism still counted wires that nothing mentioned, because a map had to send every line somewhere. The repair defined identity as isomorphism plus adding or dropping unused wires — a second relation alongside isomorphism. As a result, a firing no longer carried over to every store of the same state, and the transport theorem was weakened to fit.
+- **Fix:** Make state identity an isomorphism up to the model's own equivalences (principle 5: name the standard formalism and state everything through it). When isomorphism counts bookkeeping, change what a map must preserve or send; never add a second relation alongside isomorphism. Test identity in both directions on small examples (principle 2: specify over a mathematical model).
 
 ## Determined value stored
 
-- **Symptom:** a field of a state whose value is a function of the other fields.
-- **Instance** (from a tic-tac-toe domain model, not the blueprint): a game's status, whose turn it is or who has won, is determined by the marks on the board. Kept as a field, it is a second reading of the board that an operation can update wrongly or forget to update; as a function of the board it cannot disagree with it.
-- **Fix:** principle 2: the carriers hold what the rules leave free; everything determined is a function, defined once.
+- **Symptom:** A field of a state whose value is already determined by the other fields.
+- **Instance** (from a tic-tac-toe domain model, not the blueprint): Whose turn it is or who has won is determined by the marks on the board. Kept as a stored field, it creates a second reading of the board that an operation can update wrongly or forget to update; defined as a function of the board, it cannot disagree with the board.
+- **Fix:** Follow principle 2 (specify over a mathematical model): store only what the rules leave free in the carriers, and define every determined value once as a function.
 
 ## Clause list for a determined result
 
-- **Symptom:** a result described by a long list of "the result contains / does not contain / maps to" clauses, when only one result is intended.
-- **Instance:** a rewrite result described in twenty clauses with four renaming maps; nobody could see whether they could all hold at once.
-- **Fix:** state the property that determines the result, at best the universal property of the standard notion, and give a construction only as a witness in a theorem (principle 3).
+- **Symptom:** A result described by a long list of "the result contains / does not contain / maps to" clauses when only one result is intended.
+- **Instance:** A rewrite result was described in twenty clauses with four renaming maps; nobody could see whether all twenty clauses could hold at once.
+- **Fix:** State the property that pins the result down — ideally the universal property of the standard notion — and give a construction only as a witness in a theorem (principle 3: characterize determined results and use constructions only as witnesses).
 
 ## Construction as definition
 
-- **Symptom:** an operation defined as one particular procedure (subtypes for what survives, a sum type for what is fresh, a copy with renamings), so its correctness is read line by line and every implementation must match it up to a separately proved invariance.
-- **Instance:** a rewrite defined by erasing, grafting and deleting, which grew to over a hundred lines once copying was added, where the standard notion characterises the same result by two universal properties.
-- **Fix:** principle 3: the characterization is the definition, the construction a witness.
+- **Symptom:** An operation defined as one particular procedure (such as subtypes for what survives, a sum type for what is fresh, or a copy with renamings), so readers must verify correctness line by line and every implementation must match it through a separately proved invariance lemma.
+- **Instance:** A rewrite operation was defined by erasing, grafting, and deleting, and grew to over a hundred lines once copying was added, even though the standard notion characterizes the same result with two universal properties.
+- **Fix:** Follow principle 3 (characterize determined results and use constructions only as witnesses): put the characterization in the definition and the construction in a witness theorem.
 
 ## Per-use maps
 
-- **Symptom:** several definitions each spell out their own structure-preserving map (an identity test, a match, a copy check), with their own clauses for areas, lines and atoms.
-- **Instance:** identity, matching and the check that a cut was found exactly were three restatements of one idea; four of the match's clauses later told apart states that identity called the same, found only by brute force.
-- **Fix:** one notion of map, identity as its isomorphisms, and every other notion stated through it (principle 5). Patching each clause to read identity treats the symptom.
+- **Symptom:** Several definitions each spell out their own structure-preserving map (for example, an identity test, a match, and a copy check) with separate clauses for areas, lines, and atoms.
+- **Instance:** Identity, matching, and the check that a cut was found exactly were three separate restatements of one idea. Four of the match's clauses later distinguished states that identity called the same, a bug found only by brute force.
+- **Fix:** Define one notion of structure-preserving map, define state identity as its isomorphisms, and state every other notion through those maps (principle 5: name the standard formalism and state everything through it). Patching individual clauses to match identity treats only the symptom.
 
 ## Restated rule
 
-- **Symptom:** a rule, or a case split over its hypotheses, written a second time outside its definition: a validator at an interface, an error classifier, a storage check, a test oracle.
-- **Instance** (from the same tic-tac-toe model): the move rule was a conjunction of three hypotheses and the interface checked it whole, so a fourth hypothesis, a house rule, was enforced the moment it was written. The error names came from a separate classifier that tested game-over, then not-your-turn, and otherwise said "square taken"; nothing forced it to change, and it reported the house rule as "square taken".
-- **Fix:** principle 14. Index the names by the rule's hypotheses, so the rule is the only case split; derive every boundary artefact from the definition, and treat any copy as the defect.
+- **Symptom:** A rule, or a case split over its hypotheses, written a second time outside its definition — for example, in an interface validator, an error classifier, a storage check, or a test oracle.
+- **Instance** (from the same tic-tac-toe model): The move rule was a conjunction of three hypotheses, and the interface checked the rule as a whole, so adding a fourth hypothesis (a house rule) enforced it immediately. Error names, however, came from a separate classifier that tested game-over, then not-your-turn, and otherwise returned "square taken". Because nothing forced that classifier to update, it reported violations of the new house rule as "square taken".
+- **Fix:** Follow principle 14 (make the specification the only statement of the domain): index failure names by the rule's own hypotheses so that the rule is the only case split, derive every boundary artifact from the definition, and treat any duplicate copy as a defect.
 
 ## Standard notion written out by hand
 
-- **Symptom:** a definition that is a standard notion of the chosen formalism, stated by listing what it amounts to instead of through the formalism's operations.
-- **Instance:** a spec had morphisms of diagrams `Hom D E f g`, with `f` mapping areas and `g : D.Line → Option E.Line` mapping lines partially, composition `(f' ∘ f, g >=> g')`, identity `(id, some)`, and equality of morphisms `Agree`: the same map on areas, and on lines equal up to an equivalence `Same`. Isomorphism was defined by six fields: the two morphisms; `f` and `f'` mutually inverse; `f D.sheet = E.sheet`; and `∀ c x, Occurs x → InScope c x → ∃ x', (g >=> g') x = some x' ∧ Same c x' x` with its mirror. The last three fields were `Agree (f' ∘ f) id (g >=> g') some` and its mirror spelled out, and the sheet field was not part of the notion (it follows from the rest on well-formed diagrams). The uniqueness proofs for pushouts derived the two `Agree` facts and then unpacked them into these fields, and transitivity needed a thirty-line lemma redoing the line bookkeeping. Stated as the two morphisms plus `left : Agree D D (f' ∘ f) id (g >=> g') some` and its mirror, transitivity became composition and the uniqueness proofs handed their facts over directly.
-- **Fix:** principle 5. Define the notion by its standard definition in the formalism's operations, and delete any clause that definition does not contain.
+- **Symptom:** A standard notion of the chosen formalism stated by listing what its pieces expand to instead of using the formalism's own operations.
+- **Instance:** A specification defined diagram morphisms `Hom D E f g` (where `f` mapped areas and `g : D.Line → Option E.Line` mapped lines partially), with composition `(f' ∘ f, g >=> g')`, identity `(id, some)`, and morphism equality `Agree` (the same map on areas, and equal on lines up to an equivalence `Same`). Isomorphism was then written out with six fields: the two morphisms; `f` and `f'` mutually inverse; `f D.sheet = E.sheet`; and `∀ c x, Occurs x → InScope c x → ∃ x', (g >=> g') x = some x' ∧ Same c x' x` along with its mirror. The last three fields merely unpacked `Agree (f' ∘ f) id (g >=> g') some` and its mirror, and the `sheet` field did not belong in the definition (it followed from the rest on well-formed diagrams). As a result, pushout uniqueness proofs derived the two `Agree` facts and then had to unpack them into those fields, and transitivity required a thirty-line lemma redoing the line bookkeeping. Once isomorphism was stated as the two morphisms plus `left : Agree D D (f' ∘ f) id (g >=> g') some` and its mirror, transitivity became plain composition and the uniqueness proofs passed their facts directly.
+- **Fix:** Follow principle 5 (name the standard formalism and state everything through it): define the notion using its standard definition in the formalism's operations, and delete any clause that the standard definition does not contain.
 
 ## Domain clauses in a standard notion
 
-- **Symptom:** a standard notion, defined over the domain's own types, with fields the standard definition does not have.
-- **Instance:** a spec of rewriting over diagrams defined its cocone over a span `P ← I → C` as a structure with the two morphisms `p : P → E`, `q : C → E`, the commuting square `i ≫ p = g ≫ q`, and two more fields: `sheet : q.area C.sheet = E.sheet` (the outermost area of `C` goes to the outermost area of `E`) and `fixed : ∀ b, q.line (inl b) (inl b)` (each free variable of `C` goes to the free variable of `E` with the same name). Its isomorphism was likewise a structure over diagram maps rather than the isomorphism of a category. Both lived in the file that defined diagrams, so nothing stopped the extra fields from being written, and the pushout, whose universal property ranges over cocones, silently became a different notion.
-- **Fix:** principle 12. A module defining categories, isomorphisms, cocones and pushouts, importing nothing from diagrams, with pushout uniqueness proved there; diagrams instantiate the category class. What the extra fields were for (keeping free variables and the outermost area in place) is then either a consequence of the universal property or a choice of the objects and morphisms of the instance.
+- **Symptom:** A standard notion defined over the domain's own types, with extra fields that the standard definition does not have.
+- **Instance:** A specification of rewriting over diagrams defined its cocone over a span `P ← I → C` as a structure containing the two morphisms `p : P → E` and `q : C → E`, the commuting square `i ≫ p = g ≫ q`, and two extra domain fields: `sheet : q.area C.sheet = E.sheet` (the outermost area of `C` goes to the outermost area of `E`) and `fixed : ∀ b, q.line (inl b) (inl b)` (each free variable of `C` goes to the free variable of `E` with the same name). Its isomorphism was also defined as a structure over diagram maps rather than as the isomorphism of a category. Because both lived in the file that defined diagrams, nothing stopped extra fields from being added, and the pushout — whose universal property ranges over cocones — silently became a different notion.
+- **Fix:** Follow principle 12 (keep standard notions in modules separate from the domain): put categories, isomorphisms, cocones, and pushouts in a generic module that imports nothing from diagrams, prove pushout uniqueness there, and have diagrams instantiate the category interface. Whatever the extra fields were trying to enforce (keeping free variables and the outermost area fixed) then becomes either a consequence of the universal property or a choice of the objects and morphisms of the instance.
 
 ## Home-made encoding patched instead of replaced
 
-- **Symptom:** a definition that models something differently from the standard treatment, surrounded by exceptions, extra fields and helper constructions, each added to fix one problem it caused.
-- **Instance:** a spec of graph rewriting over diagrams gave each diagram a separate type `B` of free-variable lines, instead of the standard treatment, where an open diagram is a diagram with a morphism from an interface and its free variables are where that morphism lands. The encoding caused three problems, each patched where it appeared:
-  1. Morphisms mapped only the lines something used, and the interface's lines are used by nothing, so "free variables are always used" was added as an exception.
-  2. The pushout cocone got an extra field forcing the glued diagram's free variables to be the complement's own, and the store had to be "opened" into a diagram with free variables before a rewrite and "closed" after, so the rewrite could land on them.
-  3. Dropping unused wires turned out not to respect isomorphism: an isomorphism may turn a free variable into a wire quantified on the outermost area, both being in scope everywhere, and dropping keeps the first and removes the second.
+- **Symptom:** A definition that models a concept differently from the standard treatment, surrounded by exceptions, extra fields, and helper constructions that were each added to fix a problem caused by that encoding.
+- **Instance:** A graph-rewriting specification gave each diagram a separate type `B` of free-variable lines instead of using the standard treatment (an open diagram is a diagram paired with a morphism from an interface, and its free variables are where that morphism lands). That custom encoding caused three problems, each patched where it appeared:
+  1. Morphisms mapped only lines that something used, and interface lines are used by nothing, so "free variables are always used" was added as an exception.
+  2. The pushout cocone gained an extra field forcing the glued diagram's free variables to match the complement's own, and the store had to be "opened" into a diagram with free variables before a rewrite and "closed" afterward so that the rewrite could land on them.
+  3. Dropping unused wires failed to respect isomorphism: an isomorphism can turn a free variable into a wire quantified on the outermost area (both are in scope everywhere), yet dropping kept the first and removed the second.
 
-  Only the third was traced back to the encoding. Replacing the encoding with the standard one removed the exception, the cocone field and the opening and closing, and made the dropping theorem provable.
-- **Fix:** principle 13. Record why a definition departs from the standard one; with no reason, use the standard one. When a patch appears near a departure, test the departure before writing the patch.
+  Only the third problem was traced back to the encoding. Replacing the custom encoding with the standard one removed the exception, the extra cocone field, and the opening and closing operations, and made the dropping theorem provable.
+- **Fix:** Follow principle 13 (justify any departure from standard form, and replace it when it causes patches): record why a definition departs from standard form, use the standard form if there is no recorded reason, and test the departure before writing any patch near it.
 
 ## Misapplied standard notion
 
-- **Symptom:** a standard notion used without its hypotheses, or its consequences assumed where they fail.
-- **Instance:** double-pushout rewriting assumed unique pushout complements, but with atoms as a set relation, "A" is glued from both the empty complement and "A" itself. Exactness was stated as the union of two equivalence relations instead of their joint closure.
-- **Fix:** check the hypotheses under which the standard result holds. Where one fails, repair inside the notion with the canonical choice it supplies, such as the initial complement, and keep the notion (principle 5).
+- **Symptom:** A standard notion used without verifying its hypotheses, or its consequences assumed where those hypotheses fail.
+- **Instance:** Double-pushout rewriting assumed unique pushout complements, but with atoms modeled as a set relation, `"A"` can be glued from both the empty complement and `"A"` itself. In another case, exactness was stated as the union of two equivalence relations instead of their joint closure.
+- **Fix:** Check the hypotheses under which the standard result holds. When a hypothesis fails, repair it inside the notion using a canonical choice that the notion supplies (such as the initial complement) and keep the notion (principle 5: name the standard formalism and state everything through it).
 
 ## Regression by repair
 
-- **Symptom:** a defect removed by removing the structure it was found in: a formalism, a characterization, a property the goal requires.
-- **Instance:** non-unique pushout complements, a genuine defect, led to the categorical description being replaced by a construction and per-use maps; those maps later broke identity, and the defect returned when the categorical description was restored without the canonical choice.
-- **Fix:** principle 10: list what the removed structure guaranteed and why it was chosen, and repair the defect inside it.
+- **Symptom:** A defect fixed by removing the structure in which it was found — such as a standard formalism, a characterization, or a property that the goal requires.
+- **Instance:** Non-unique pushout complements (a real defect) led the authors to replace the categorical description with a concrete construction and per-use maps. Those per-use maps later broke state identity, and the original defect returned when the categorical description was restored without the canonical choice.
+- **Fix:** Follow principle 10 (preserve the reasons behind any definition that you change): list what the existing structure guaranteed and why it was chosen, and repair the defect inside that structure.
 
 ## Reading mismatch
 
-- **Symptom:** state identity reads one thing (what is visible, a closure, a class) while a definition over states reads another (what is drawn, a representative, a member).
-- **Instance:** identity ignored an atom drawn again where it was already visible, but firing removed what was drawn, so two representatives of one state fired to different states. A reflexive identification `w = w` out of scope was invisible to identity but not to well-formedness, so "isomorphism preserves well-formedness" was false.
-- **Fix:** make every definition read what identity reads, or restrict the operation to a representative every state has.
+- **Symptom:** State identity reads one thing (such as what is visible, a closure, or an equivalence class) while a definition over states reads another (such as what is drawn, a concrete representative, or a single member).
+- **Instance:** State identity ignored an atom drawn again where it was already visible, but rule firing removed what was drawn, so two representatives of the same state fired to different states. In another case, a reflexive identification `w = w` out of scope was invisible to identity but visible to well-formedness, which made "isomorphism preserves well-formedness" false.
+- **Fix:** Make every definition read the exact same information that state identity reads, or restrict the operation to a representative that every state has (principle 6: use one reading of state).
 
 ## Wrong domain
 
-- **Symptom:** a clause quantifies over part of what it constrains.
-- **Instance:** exactness of a matched cut checked identifications only between lines the pattern names, so a store cut asserting `a = z` with a wire the pattern never names matched, and firing on it was unsound.
-- **Fix:** quantify over everything in the constrained object.
+- **Symptom:** A clause quantifies over only part of the object that it is supposed to constrain.
+- **Instance:** Exactness of a matched cut checked identifications only between lines that the pattern named, so a store cut asserting `a = z` with a wire that the pattern never named still matched, making firing on that cut unsound.
+- **Fix:** Make every clause quantify over everything in the constrained object (principle 8: quantify over the whole object, state the true direction, and check every part).
 
 ## Missing or hidden hypothesis
 
-- **Symptom:** a theorem true only under an assumption its consumers happen to supply, or a relation defined without the condition that makes it well defined.
-- **Instance:** transport of a firing along isomorphism needed the target store to be free of copies; a step relation was not a relation on states until firings were required to start from a representative without copies.
-- **Fix:** state the hypothesis on the theorem, and check each consumer supplies it.
+- **Symptom:** A theorem holds only under an assumption that its current callers happen to supply, or a relation is defined without the condition that makes it well defined.
+- **Instance:** Transporting a firing along an isomorphism required the target store to contain no copies, and a step relation was not a relation on states until firings were required to start from a representative without copies.
+- **Fix:** State the hypothesis explicitly on the theorem, and check that every caller supplies it.
 
 ## Coverage gap
 
-- **Symptom:** a covering or completeness contract that excludes cases it must handle, or an independence test that misses a kind of interference.
-- **Instance:** a critical-pair set had to cover every peak but could only list dependent ones; later, a firing that added an identification enlarged what another firing took, yet did not count as interfering.
-- **Fix:** enumerate every way one operation can change what another reads, including through the equivalences the spec reads up to.
+- **Symptom:** A covering or completeness contract excludes cases that it must handle, or an independence test misses one kind of interference.
+- **Instance:** A critical-pair set was required to cover every pair of overlapping rewrites (every peak), but could list only dependent ones. Later, a firing that added an identification enlarged what another firing read, yet did not count as interfering.
+- **Fix:** Enumerate every way in which one operation can change what another operation reads, including through the equivalences that the specification reads up to.
 
 ## Proxy clause
 
-- **Symptom:** a clause standing in for the property actually meant, stricter or looser than it.
-- **Instance:** "proper ancestor" stood in for "survives the firing"; a quantifier-motion condition required non-identification where non-use sufficed, and its docstring claimed a fixture proved the stronger form necessary.
-- **Fix:** state the property meant. Check each necessity claim against the witnesses actually cited, and keep two claims apart: a condition that cannot be dropped (some case fails without it) versus one that is exact (every case it forbids fails). Witnesses for the first say nothing about the second.
+- **Symptom:** A clause stands in for the property that you actually meant, making it stricter or looser than intended.
+- **Instance:** "Proper ancestor" stood in for "survives the firing". Elsewhere, a quantifier-motion condition required non-identification where non-use was enough, and its docstring claimed that a fixture proved the stronger form necessary.
+- **Fix:** State the property that you actually mean. Check every necessity claim against the witnesses that are actually cited, and keep two claims separate: a condition that cannot be dropped (at least one case fails without it) versus a condition that is exact (every case that it forbids fails). Witnesses for the first claim say nothing about the second.
 
 ## Normal-form identity without confluence
 
-- **Symptom:** state identity decided by normalising and comparing, with confluence of the normaliser assumed or merely stated.
-- **Instance:** deleting copied cuts and collapsing double cuts reached non-isomorphic normal forms from one diagram; and deleting copies is incomplete even without cuts, since the right normal form for conjunctive queries is the core.
-- **Fix:** define identity directly; normalise only where confluence is proved, and never make normalisation part of the spec because it was once suggested.
+- **Symptom:** State identity is decided by normalizing and comparing results, while confluence of the normalizer is assumed or asserted without proof.
+- **Instance:** Deleting copied cuts and collapsing double cuts reached non-isomorphic normal forms from the same diagram. Even without cuts, deleting copies is incomplete because the right normal form for conjunctive queries is the core.
+- **Fix:** Define state identity directly. Use normalization only where confluence is proved, and never include normalization in a specification merely because someone suggested it earlier.
 
 ## Scope creep
 
-- **Symptom:** chapters, components or guarantees nobody asked for.
-- **Instance:** a cost model and complexity theorems added to a spec whose goal was a semantics; it was the least inspectable part of the spec and was deleted.
-- **Fix:** trace every chapter to a stated goal.
+- **Symptom:** Chapters, components, or guarantees that nobody asked for.
+- **Instance:** A cost model and complexity theorems were added to a specification whose goal was a semantics; they were the least inspectable part of the specification and were deleted.
+- **Fix:** Trace every chapter and component back to a stated goal.
 
 ## Overclaim
 
-- **Symptom:** a docstring, headline or theorem name promising more than the statement delivers.
-- **Instance:** "each condition is necessary" over a theorem proving two of three; a coverage clause described as strong joinability when it was an implication a witness had to prove; an agreement lemma stated as an iff when only one direction held; identity said to ignore a structure after a check of how one field was read, never of what another field counted.
-- **Fix:** make the prose say exactly what the statement says, and move anything more to the open list. A report of a change leads with any reason the change gave up; a headline saying a request is implemented, above a body saying identity is no longer isomorphism, is an overclaim.
+- **Symptom:** A docstring, headline, or theorem name claims more than its formal statement proves.
+- **Instance:**
+  - A heading claimed "each condition is necessary" above a theorem proving only two of three conditions.
+  - A coverage clause was described as strong joinability when it was only an implication that a witness had to prove.
+  - An agreement lemma was stated as an if-and-only-if when only one direction held.
+  - A spec claimed that identity ignored a structure after checking how one field was read without checking what another field counted.
+- **Fix:** Make the prose say exactly what the formal statement says, and move anything unproved to the open list (principle 7: keep theorems true to the goal). When reporting a change, lead with any guarantee that the change gave up; a headline claiming that a request is implemented above a body saying that identity is no longer isomorphism is an overclaim.
 
 ## Obscured description
 
-- **Symptom:** a definition's description that a reader could not understand without already knowing what the definition means.
-- **Instance:** a spec had a relation `atom c R ys` (area `c` contains the atom `R(ys)`) and an equivalence `Same c` on the lines of area `c`, and defined `Carries c R xs := ∃ ys, atom c R ys ∧ Forall₂ (Same c) xs ys`. Its description read: "`R(xs)` is drawn in area `c` on lines the same in `c` as `xs`. A morphism's image atom must be carried, not drawn on exactly the image lines, so which of two identified lines an atom is drawn on does not matter." Neither "drawn" nor "carried" was defined anywhere, and the morphism sentence belonged to the definition of morphism. The description should have been: "`Carries` is `atom` taken up to `Same`: it holds of `xs` when `atom` holds of lines `Same`-related to them, entry by entry."
-- **Fix:** principle 11. Open with one sentence saying what the definition is, in terms the reader already has; move the reason it exists to the definition that uses it; cut what that sentence already implies.
+- **Symptom:** A definition's description cannot be understood unless the reader already knows what the definition means.
+- **Instance:** A specification had a relation `atom c R ys` (area `c` contains the atom `R(ys)`) and an equivalence `Same c` on the lines of area `c`, and defined `Carries c R xs := ∃ ys, atom c R ys ∧ Forall₂ (Same c) xs ys`. Its description said: "`R(xs)` is drawn in area `c` on lines the same in `c` as `xs`. A morphism's image atom must be carried, not drawn on exactly the image lines, so which of two identified lines an atom is drawn on does not matter." Neither "drawn" nor "carried" was defined anywhere, and the sentence about morphisms belonged in the description of morphism. The description should have said: "`Carries` is `atom` taken up to `Same`: it holds for `xs` when `atom` holds for lines that are `Same`-related to `xs`, entry by entry."
+- **Fix:** Follow principle 11 (open each definition's description by stating what it is): start with one sentence saying what the definition is in terms that the reader already knows, move the reason why it exists to the definition that uses it, and cut anything that the first sentence already implies.
 
 ## Holdover
 
-- **Symptom:** a clause, docstring or check that assumes a decision since reversed.
-- **Instance:** after multiset counting was replaced by sets, a change metric still counted duplicates; comments kept describing a strict layer after it was removed.
-- **Fix:** after every design change, search for every artefact that encoded the old decision. Where an artefact could have derived from the decision, make it derive (principle 14), so the next change has nothing to search for.
+- **Symptom:** A clause, docstring, or check still assumes a design decision that has since been reversed.
+- **Instance:** After multiset counting was replaced with sets, a change metric still counted duplicates; comments also kept describing a strict layer after that layer was removed.
+- **Fix:** After every design change, search for every artifact that encoded the old decision. Whenever an artifact can derive directly from the decision, make it derive (principle 14: make the specification the only statement of the domain) so that the next change leaves nothing to search for.
