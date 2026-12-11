@@ -1,76 +1,100 @@
 ---
 name: writing-for-humans
-description: Use when writing any document a human will read to understand or decide — status reports, investigation write-ups, design docs, specs under review, explanations, summaries, READMEs. Do not use for plans, prompts, or notes consumed by AI agents.
+description: Use when writing any document that a human will read to understand or decide — status reports, investigation write-ups, design docs, specs under review, explanations, summaries, and READMEs. Do not use for plans, prompts, or notes that AI agents will read.
 ---
 
 # Writing for Humans
 
-## Overview
+Put the conclusion first, use words that the reader already knows, and write full, plain sentences. Human readers scan about 20% of a document and stop at the first phrase that they cannot parse. Most failures in AI prose come from a made-up phrase that readers cannot parse or a conclusion that they cannot find.
 
-The reader scans. They read about 20% of the words, hit the first phrase they cannot parse, and stop there. A document succeeds only if it survives that reading. The single most common failure in AI-written prose is a coined phrase the reader cannot parse; the second is a conclusion the reader cannot find.
+## Ten rules for documents that humans read
 
-## The contract — what the document is
+### 1. Put the conclusion first
 
-**1. The conclusion opens the document — self-contained, in ordinary words, in short sentences.**
-A reader who stops after the opening lines (one to three short sentences) must know the finding or decision and its main reason. Do not cram every qualification into one long sentence; state the decision and the main reason, and let the details follow below. Never deliver the conclusion as a label or a numbered option — "Take option 3" and "recommend the state-cycle guard" convey nothing on their own. Write it as the thing itself: "Stop the settle loop when it revisits a previous state. The other two candidate fixes each break a layout invariant."
+Open with one to three short sentences that state your finding or decision and its main reason. A reader who stops after those lines should still know what you found or recommend, and why. Do not cram every qualification into one long sentence; put the details in the sections below.
 
-**2. The vocabulary is the reader's vocabulary.**
-Every multi-word noun phrase in the document satisfies one of:
-- (a) it already appears in the reader's own words or in the source material, or
-- (b) it is defined in the same sentence where it first appears, or
-- (c) it is replaced by its plain description.
+State the decision itself instead of a label or an option number. Phrases such as "Take option 3" and "recommend the state-cycle guard" mean nothing on their own. Write what you actually propose: "Stop the loop when it repeats a previous state. The other two fixes each break a layout rule."
 
-This applies doubly to bolded lead-ins, headings, and titles — bolding makes a coinage look like established vocabulary. Keep necessary technical terms (there may be no other correct name for a thing); the rule targets names you made up.
+### 2. Use the reader's vocabulary
 
-**3. An established technical term keeps its established meaning.**
-Using a real term for a different operation (calling definition-unfolding "β"; writing "⊸" for plain equality) is worse than coining a word, because it reads as understood and misleads silently. If the operation is not the standard one, it does not get the standard name.
+Check every multi-word name in your document (any phrase of two or more words that names a concept, such as "state-cycle guard"). For each one, do one of three things:
+- keep it if it already appears in the reader's own words or in the source material;
+- define it in the same sentence where it first appears; or
+- replace it with a plain description.
 
-**4. Back-references re-anchor.**
-When referring to something introduced earlier, attach its description at the point of use: "option 3 (stop on a repeated state)", not "option 3". The reader must never scroll to resolve a reference.
+Apply this vocabulary rule strictly to headings, titles, and bold opening phrases. Putting a phrase that you made up in bold makes it look like an established term, so readers assume that they are supposed to know it.
 
-**5. One idea per paragraph, stated in its first sentence.**
-The paragraph's remaining sentences support that idea; a second idea starts a new paragraph.
+Keep technical terms that have no other accurate name. Cut names that you invented, not necessary technical terms.
 
-**6. Headings and status claims are honest and descriptive.**
-A heading names what its section contains, in ordinary words, most informative words first. Any claim of status — "done", "verified", "ready", "approved", "as you requested" — must trace to a specific observed result or a specific prior message from the reader. Unimplemented means say "not implemented".
+### 3. Keep the standard meaning of technical terms
 
-**7. Every sentence earns its place; cut prose, not content.**
-A sentence that adds no fact the reader needs is deleted — connective padding, restated questions, generic significance claims ("this is important for maintainability"). But never delete a needed qualification, warning, or the rebuttal of a false premise to save words: cut the wrapping, keep the load-bearing content.
+Use an established technical term only for the operation or concept that it normally names. Using a real term for a different operation is worse than inventing a word, because readers assume that they know what it means and misunderstand you silently. For example, do not call expanding a definition "β", and do not write "⊸" for plain equality. If an operation is not the standard one, do not give it the standard name.
 
-**8. Say what the thing does, not where it sits in your picture.**
-A sentence that characterises a rule, law, mechanism or decision states what it does to concrete objects: what becomes what, which input gives which output. The failure is a sentence that locates the thing in the writer's private mental model instead — "(S3) says only in which scope a quantifier sits, not where inside that scope"; "this layer owns the how, not the what"; "the check is structural, not semantic". It contrasts two abstractions the reader has never been shown, so only someone who already knows the example can decode it, and it reads as meaningful to the writer because the writer does know it. Tell-tales:
+### 4. Repeat what an earlier item means when you refer back to it
+
+Attach a short description whenever you refer to something that you introduced earlier in the document. Write "option 3 (stop on a repeated state)", not "option 3". The reader should never have to scroll up to remember what a reference means.
+
+### 5. Put one idea in each paragraph
+
+State the paragraph's main idea in its first sentence. Use the remaining sentences to explain or support that idea. When you move to a second idea, start a new paragraph.
+
+### 6. Write descriptive headings and honest status claims
+
+Write headings that name what each section contains, in ordinary words, with the most informative words first. Readers who scan should know what is inside a section from its heading alone, without vague labels such as "Overview".
+
+Back up every status claim with a specific result that you observed or a specific prior message from the reader. Apply that requirement to words and phrases such as "done", "verified", "ready", "approved", and "as you requested". If something is not implemented, write "not implemented".
+
+### 7. Cut filler prose, not needed facts
+
+Delete any sentence that adds no needed fact. Cut filler transitions, restated questions, and vague claims about importance, such as "this is important for maintainability".
+
+Keep every needed qualification, warning, and rebuttal of a false premise. Never cut facts that change what the reader should think or do just to make a document shorter.
+
+### 8. Show what a rule or mechanism does to concrete inputs
+
+When you describe a rule, law, mechanism, or decision, state what it does to concrete objects: what turns into what, or which input produces which output.
+
+Do not describe a rule by contrasting abstractions that the reader has never seen. These vague contrasts sound clear to the writer because the writer already knows the example, but a reader without that example cannot understand them. Examples of this failure include "(S3) says only in which scope a quantifier sits, not where inside that scope", "this layer owns the how, not the what", and "the check is structural, not semantic". Watch for three warning signs of this problem:
 - an "only X, not Y" or "X rather than Y" contrast between abstract nouns (*where*, *which*, *how*, *what*, *level*, *side*, *part*, *aspect*);
-- question words used as nouns ("the where", "which scope");
-- a sentence that stays equally true if you swap its subject for a neighbouring one.
+- question words used as nouns ("the where", "which scope"); and
+- a sentence that stays equally true if you swap its subject for a neighbouring rule or component.
 
-Fix: write the concrete instance first — the equation, the before-and-after pair, the input and its output — then add a one-line gloss only if it still says something the instance does not.
+To fix an abstract description, write a concrete example first — an equation, a before-and-after pair, or an input and its output. Add a one-line explanation afterward only if it states something that the example does not show.
 
-When the instance is already on the page (the sentence glosses a definition stated just above), restating it wastes the reader's attention. There the gloss earns its place only by adding what the definition does not: what several definitions amount to together, a picture of the objects they carve out, or why they were chosen. For a list of structural laws, say what a formula *is* once they are taken for granted ("under each negation sits a collection of conjuncts and the variables quantified at that level"), not what each law says again. If the gloss adds none of these, delete it.
+When a definition or concrete example is already on the page just above, do not restate it in prose. A follow-up explanation is worth keeping only if it adds what the definition does not state: what several definitions amount to together, what the resulting objects look like, or why you chose those definitions. For example, after a list of equivalence laws for logical formulas, describe what a formula looks like once you take those laws for granted ("under each negation sits a collection of conjuncts and the variables quantified at that level"), rather than repeating each law. If the explanation adds none of these, delete it.
 
-**9. Claims keep their force.**
-Any sentence can be made unwrong by making it assert nothing: "this is exactly what the notation draws", "these are handled by the representation", "this relates to X". Such a sentence costs the reader attention and pays nothing back. The pull toward it is strongest right after a correction, when the safest-looking fix is a weaker sentence. Instead, find the strong claim the sentence was reaching for and state it, with its consequence: not "this is what an existential graph draws" but "formulas related by ≡ are drawn as the same graph, so a system that works on graphs never has to apply these laws". If the strong claim is false, fix or drop the sentence rather than diluting it. Test: what would be different if the sentence were false? If nothing, it is empty.
+### 9. Make every claim specific enough to be proved wrong
 
-**10. Unpack compressed sentences.**
-Model-written sentences come out compressed: optional words dropped, phrases folded into single words. The compressed form is shorter and slower to read. Spend the extra words, in each sentence:
-- Keep the optional *that* or *which*: "the accounts a settlement passes" → "the accounts that a settlement passes".
-- Give each verb a subject that can literally do it. A function returns, checks or rejects; when the verb is a metaphor ("swallows", "bites", "eats", "owns"), say what happens: "`is_file()` swallows that" → "`is_file()` returns False for that path".
-- Use a noun as a verb only where the verb is already common ("bottle the whiskey"); otherwise write the phrase: "footnote it" → "put it in a footnote".
-- Break up three or more stacked nouns with *of*, *for* or a clause: "reader-patience budget" → "how long the reader stays patient". A fixed name the reader already knows (rule 2) stays as it is.
-- Keep each word close to the word it attaches to: the subject near its verb, the verb near its object. When a long list or clause sits between them, split the sentence or turn the list into bullets.
-- Write the word combinations people normally write. A phrase you would not expect to find in human prose gets rewritten in ordinary words.
+Delete or rewrite any sentence that makes no concrete claim. You can make any sentence impossible to disprove by making it assert nothing, as in "this is exactly what the notation draws", "these are handled by the representation", or "this relates to X". Sentences like these take time to read and give the reader no information.
 
-This does not conflict with rule 7: rule 7 deletes sentences that carry no fact; this rule adds the small words that let the reader parse the facts that remain.
+State the strong claim that you meant to make, along with its consequence, especially after someone corrects an earlier draft. Writers often weaken a sentence after a correction because a vague claim feels safer. Instead of writing "this is what an existential graph draws", write "formulas related by ≡ are drawn as the same graph, so a system that works on graphs never has to apply those laws". If the strong claim turns out to be false, fix it or delete the sentence instead of weakening it.
 
-## Verification pass — run before delivering
+To test whether a sentence says something real, ask what would be different if it were false. If nothing would be different, the sentence is empty.
 
-1. **Skim test:** read only the first sentence of each paragraph (and the headings). Does that alone convey the whole document? If not, restructure.
-2. **Term audit:** list every multi-word noun phrase. For each: where has the reader seen it before, or where in this document is it defined? Fix every orphan.
-3. **Opening test:** do the first one to three sentences alone tell the reader the conclusion and why, without labels or option numbers, with no sentence over ~25 words?
-4. **Status audit:** for every status claim, name the observation or message it traces to.
-5. **Instance test:** for every sentence that characterises a rule, law or mechanism, could a reader holding only that sentence write down one concrete case of it? If not, replace the sentence with the case (rule 8) — unless the case is already stated nearby, in which case the sentence must add intuition or go.
-6. **Force test:** for every sentence you softened or rewrote after a correction, ask what would be different if it were false. If nothing, restore the strong claim it was reaching for (rule 9).
-7. **Compression test:** read each sentence for the six patterns of rule 10: a dropped *that*/*which*, a metaphorical verb on a thing, a noun used as a verb, three stacked nouns, a subject or verb left waiting for its partner across a long stretch, a phrase people would not write. Unpack each one.
+### 10. Unpack compressed sentences
 
-## When NOT to use
+Write out the small words and full phrases that make a sentence easy to parse. AI models often compress sentences by dropping optional words and folding phrases into single words; the shorter result is slower for a human to read. Watch for six patterns:
+- **Keep optional *that* or *which*.** Write "the accounts that a settlement passes", not "the accounts a settlement passes".
+- **Give each verb a subject that can literally perform that action.** A function returns, checks, or rejects; when a verb is a metaphor ("swallows", "bites", "eats", "owns"), say what literally happens. Write "`is_file()` returns False for that path", not "`is_file()` swallows that".
+- **Use a noun as a verb only when that verb is already common.** Phrases such as "bottle the whiskey" are normal, but unusual ones slow readers down. Write "put it in a footnote", not "footnote it".
+- **Break up three or more stacked nouns with *of*, *for*, or a clause.** Write "how long the reader stays patient", not "reader-patience budget". Keep a fixed name that the reader already knows (rule 2: use the reader's vocabulary).
+- **Keep each word close to the word that it attaches to.** Put each subject near its verb, and each verb near its object. When a long list or clause comes between them, split the sentence or turn the list into bullets.
+- **Write the word combinations that people normally write.** If you would not expect to find a phrase in human prose, rewrite it in ordinary words.
 
-Plans, prompts, and working notes consumed by AI agents: there, precision and completeness beat restricted style, and these constraints can hurt. This skill is for documents where a human is the reader.
+Unpacking sentences does not conflict with rule 7 (cut filler prose, not needed facts). Under rule 7, you delete sentences that add no needed fact; under this rule, you add the small words that help the reader parse the facts that remain.
+
+## Seven checks to run before you deliver the document
+
+Run these seven checks on your finished draft before you send it to a human reader:
+
+1. **Skim test:** Read only the headings and the first sentence of each paragraph. If a reader cannot get the main points of the document from those lines alone, restructure the paragraphs.
+2. **Term audit:** List every multi-word name in the document. For each one, confirm where the reader has seen it before or where you define it in this document. Define or replace every unexplained name.
+3. **Opening test:** Read only the first one to three sentences. Confirm that they state the conclusion and its main reason without labels or option numbers, and that no sentence is longer than about 25 words.
+4. **Status audit:** For every status claim ("done", "verified", "ready", "approved", "as you requested"), name the specific result that you observed or the prior message from the reader that supports it.
+5. **Concrete-example test:** For every sentence that describes a rule, law, or mechanism, ask whether a reader who sees only that sentence could write down one concrete case of it. If not, replace the sentence with a concrete case (rule 8: show what a rule or mechanism does to concrete inputs). If the concrete case is already on the page nearby, keep the sentence only if it explains what the definitions amount to, what the resulting objects look like, or why you chose them; otherwise, delete it.
+6. **Empty-claim test:** For every sentence that you softened or rewrote after a correction, ask what would be different if the sentence were false. If nothing would change, restore the strong claim that you meant to make (rule 9: make every claim specific enough to be proved wrong).
+7. **Compression test:** Check each sentence for the six patterns in rule 10 (unpack compressed sentences): a dropped *that* or *which*, a metaphorical verb on a thing that cannot perform that action, a noun used as a verb, three or more stacked nouns, a long clause or list separating a subject from its verb or a verb from its object, or a phrase that people would not normally write. Unpack each one.
+
+## When not to use this skill
+
+Do not use this skill for plans, prompts, or working notes that an AI agent will read. For an AI reader, precision and completeness matter more than a restricted style, and these rules can reduce both. Use this skill only when a human is the reader.
